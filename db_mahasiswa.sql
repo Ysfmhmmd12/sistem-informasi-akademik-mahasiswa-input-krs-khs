@@ -103,7 +103,7 @@ CREATE TABLE `khs_rekap` (
 --
 
 INSERT INTO `khs_rekap` (`id_rekap`, `nim`, `kode_periode`, `total_sks_semester`, `total_bobot_semester`, `ips`, `sks_lulus_kumulatif`, `ipk_lulus`, `total_sks_kumulatif`, `ipk_total`) VALUES
-(1, 'MHS-DEMO-004', '2026', 20, 0.00, NULL, 117, 3.78, 117, 3.78);
+(1, 'MHS-DEMO-004', '2026', 20, 70.00, 3.50, 40, 3.50, 40, 3.50);
 
 -- --------------------------------------------------------
 
@@ -159,7 +159,7 @@ CREATE TABLE `krs_header` (
 --
 
 INSERT INTO `krs_header` (`id_krs`, `nim`, `kode_periode`, `semester_tempuh`, `batas_sks`, `total_sks_diambil`, `status_validasi`, `tanggal_validasi`) VALUES
-(1, 'MHS-DEMO-004', '2026', 7, 24, 20, 'Divalidasi', '2026-12-07 09:48:14');
+(1, 'MHS-DEMO-004', '2026', 3, 24, 20, 'Draft', NULL);
 
 -- --------------------------------------------------------
 
