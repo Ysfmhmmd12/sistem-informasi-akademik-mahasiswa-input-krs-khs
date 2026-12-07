@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -82,8 +81,13 @@
     }
 
     .nav a:hover,
+    .nav a[aria-current="page"],
     .nav button:hover {
       background: rgba(255, 255, 255, 0.16);
+    }
+
+    .nav a[aria-current="page"] {
+      font-weight: 600;
     }
 
     main {
@@ -218,6 +222,46 @@
       font-size: 13px;
     }
 
+    .message.success {
+      color: #15803d;
+    }
+
+    .sks-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: var(--navy);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .approval-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      border: 1px solid #fcd34d;
+      border-radius: 6px;
+      background: #fffbeb;
+      color: #92400e;
+      font-size: 13px;
+    }
+
+    .approval-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
     .table-wrap {
       overflow-x: auto;
     }
@@ -339,14 +383,17 @@
     </section>
 
     <section class="card" aria-labelledby="courseHeading">
-      <div class="card-heading"><h2 id="courseHeading">Pilih Mata Kuliah</h2></div>
+      <div class="card-heading">
+        <h2 id="courseHeading">Pilih Mata Kuliah</h2>
+        <span class="sks-badge" id="sksQuotaBadge">Kuota: 0 / 24 SKS</span>
+      </div>
       <form class="course-form" id="courseForm">
         <div class="field">
           <label for="courseSearch">Cari kode atau nama mata kuliah</label>
           <input id="courseSearch" name="course" list="courseOptions" autocomplete="off" placeholder="Ketik, lalu pilih dari daftar atau tekan Enter" />
           <datalist id="courseOptions"></datalist>
         </div>
-        <button class="button" type="submit">Tambah Mata Kuliah</button>
+        <button class="button" type="submit" id="addCourseButton">Tambah Mata Kuliah</button>
       </form>
       <p class="message" id="courseMessage" role="status" aria-live="polite"></p>
     </section>
@@ -354,7 +401,7 @@
     <section class="card" aria-labelledby="draftHeading">
       <div class="card-heading">
         <h2 id="draftHeading">Rencana KRS</h2>
-        <button class="button secondary" type="button" id="reviewButton">Review untuk Mahasiswa</button>
+        <button class="button" type="button" id="submitKrsButton">Submit KRS</button>
       </div>
       <div class="table-wrap">
         <table>
@@ -362,13 +409,20 @@
             <tr><th>Kode</th><th>Mata Kuliah</th><th>SKS</th><th>Aksi</th></tr>
           </thead>
           <tbody id="courseRows"></tbody>
-          <tfoot><tr><th colspan="2">Total SKS</th><th id="totalCredits">0</th><th></th></tr></tfoot>
+          <tfoot><tr><th colspan="2">Total SKS (Maksimal 24 SKS)</th><th id="totalCredits">0 / 24 SKS</th><th></th></tr></tfoot>
         </table>
       </div>
     </section>
 
     <section class="card" id="reviewSection" aria-labelledby="reviewHeading" hidden>
-      <div class="card-heading"><h2 id="reviewHeading">Review KRS Mahasiswa</h2></div>
+      <div class="card-heading">
+        <h2 id="reviewHeading">Preview KRS Mahasiswa</h2>
+        <span class="approval-pill" id="approvalBadge">Menunggu Pembimbing Menyetujui</span>
+      </div>
+      <div class="approval-banner" role="status">
+        <span><strong>Status ACC:</strong> Menunggu pembimbing menyetujui rencana KRS Anda.</span>
+        <span id="submittedAtText"></span>
+      </div>
       <div class="review-student">
         <div><strong>NPM</strong><span id="reviewNpm"></span></div>
         <div><strong>Nama</strong><span id="reviewName"></span></div>
@@ -376,7 +430,7 @@
         <div><strong>Program Studi</strong><span id="reviewProgram"></span></div>
       </div>
       <div class="table-wrap">
-        <table class="review-courses" aria-label="Mata kuliah yang ditinjau">
+        <table class="review-courses" aria-label="Mata kuliah yang disubmit">
           <thead><tr><th>Kode</th><th>Mata Kuliah</th><th>SKS</th></tr></thead>
           <tbody id="reviewCourseRows"></tbody>
         </table>
@@ -384,7 +438,7 @@
       <p id="reviewSummary"></p>
       <div class="review-actions">
         <a class="button" href="mahasiswa.html">Lanjut ke Detail Mahasiswa</a>
-        <button class="button secondary" type="button" id="editButton">Kembali mengubah KRS</button>
+        <button class="button secondary" type="button" id="editButton">Batalkan &amp; Ubah KRS</button>
       </div>
     </section>
   </main>
@@ -395,12 +449,17 @@
     if (!savedStudent) {
       window.location.replace("login.html");
     } else {
+      const MAX_SKS = 24;
       const courses = window.SIAKAD_DATA.courses;
       const courseInput = document.getElementById("courseSearch");
+      const addCourseButton = document.getElementById("addCourseButton");
+      const submitKrsButton = document.getElementById("submitKrsButton");
       const courseMessage = document.getElementById("courseMessage");
       const rows = document.getElementById("courseRows");
       const draftKey = "siakadKrsDraft_" + savedStudent.npm;
+      const submittedKey = "siakadKrsSubmitted_" + savedStudent.npm;
       let selectedCourses = JSON.parse(localStorage.getItem(draftKey) || "[]");
+      let submittedKrs = JSON.parse(localStorage.getItem(submittedKey) || "null");
 
       document.getElementById("studentNpm").textContent = savedStudent.npm;
       document.getElementById("studentName").textContent = savedStudent.nama;
@@ -409,15 +468,59 @@
 
       courses.forEach((course) => {
         document.getElementById("courseOptions").append(
-          new Option(course.kode + " - " + course.nama)
+          new Option(course.kode + " - " + course.nama + " (" + course.sks + " SKS)")
         );
       });
+
+      function getTotalSks(list) {
+        return list.reduce((total, course) => total + course.sks, 0);
+      }
+
+      function setCourseMessage(text, isSuccess) {
+        courseMessage.textContent = text;
+        courseMessage.className = "message" + (isSuccess ? " success" : "");
+      }
 
       function saveDraft() {
         localStorage.setItem(draftKey, JSON.stringify(selectedCourses));
       }
 
+      function renderPreview() {
+        const reviewSection = document.getElementById("reviewSection");
+        if (!submittedKrs) {
+          reviewSection.hidden = true;
+          return;
+        }
+
+        document.getElementById("reviewNpm").textContent = savedStudent.npm;
+        document.getElementById("reviewName").textContent = savedStudent.nama;
+        document.getElementById("reviewClass").textContent = savedStudent.kelas;
+        document.getElementById("reviewProgram").textContent = savedStudent.prodi;
+        document.getElementById("submittedAtText").textContent = "Disubmit: " + submittedKrs.submittedAt;
+
+        const reviewRows = document.getElementById("reviewCourseRows");
+        reviewRows.replaceChildren();
+        submittedKrs.courses.forEach((course) => {
+          const row = reviewRows.insertRow();
+          row.insertCell().textContent = course.kode;
+          row.insertCell().textContent = course.nama;
+          row.insertCell().textContent = course.sks;
+        });
+
+        const totalSubmittedSks = getTotalSks(submittedKrs.courses);
+        document.getElementById("reviewSummary").textContent =
+          submittedKrs.courses.length + " mata kuliah, total " +
+          totalSubmittedSks + " / " + MAX_SKS + " SKS. Status: Menunggu pembimbing menyetujui.";
+        reviewSection.hidden = false;
+      }
+
       function renderCourses() {
+        const isLocked = Boolean(submittedKrs);
+        courseInput.disabled = isLocked;
+        addCourseButton.disabled = isLocked;
+        submitKrsButton.disabled = isLocked;
+        submitKrsButton.textContent = isLocked ? "Menunggu ACC Pembimbing" : "Submit KRS";
+
         rows.replaceChildren();
         if (selectedCourses.length === 0) {
           const row = rows.insertRow();
@@ -437,6 +540,7 @@
           removeButton.type = "button";
           removeButton.className = "button danger";
           removeButton.textContent = "Hapus";
+          removeButton.disabled = isLocked;
           removeButton.setAttribute("aria-label", "Hapus " + course.nama);
           removeButton.addEventListener("click", () => {
             selectedCourses = selectedCourses.filter((item) => item.kode !== course.kode);
@@ -446,26 +550,42 @@
           actionCell.append(removeButton);
         });
 
-        document.getElementById("totalCredits").textContent = selectedCourses
-          .reduce((total, course) => total + course.sks, 0);
+        const totalSks = getTotalSks(selectedCourses);
+        document.getElementById("totalCredits").textContent = totalSks + " / " + MAX_SKS + " SKS";
+        document.getElementById("sksQuotaBadge").textContent = "Kuota: " + totalSks + " / " + MAX_SKS + " SKS";
       }
 
       document.getElementById("courseForm").addEventListener("submit", (event) => {
         event.preventDefault();
+        if (submittedKrs) {
+          setCourseMessage("KRS sudah disubmit. Batalkan submit pada preview di bawah jika ingin mengubah.", false);
+          return;
+        }
+
         const query = courseInput.value.trim().toLocaleLowerCase("id");
         const course = courses.find((item) =>
           query === item.kode.toLocaleLowerCase("id") ||
           query === item.nama.toLocaleLowerCase("id") ||
-          query === (item.kode + " - " + item.nama).toLocaleLowerCase("id")
+          query === (item.kode + " - " + item.nama).toLocaleLowerCase("id") ||
+          query === (item.kode + " - " + item.nama + " (" + item.sks + " sks)").toLocaleLowerCase("id")
         );
 
         if (!course) {
-          courseMessage.textContent = "Pilih mata kuliah yang tersedia dari daftar.";
+          setCourseMessage("Pilih mata kuliah yang tersedia dari daftar.", false);
           return;
         }
 
         if (selectedCourses.some((item) => item.kode === course.kode)) {
-          courseMessage.textContent = "Mata kuliah tersebut sudah ada di rencana KRS.";
+          setCourseMessage("Mata kuliah tersebut sudah ada di rencana KRS.", false);
+          return;
+        }
+
+        const currentSks = getTotalSks(selectedCourses);
+        if (currentSks + course.sks > MAX_SKS) {
+          setCourseMessage(
+            "Melebihi batas maksimal " + MAX_SKS + " SKS. Sisa kuota SKS Anda: " + (MAX_SKS - currentSks) + " SKS.",
+            false
+          );
           return;
         }
 
@@ -473,37 +593,40 @@
         saveDraft();
         renderCourses();
         courseInput.value = "";
-        courseMessage.textContent = course.nama + " berhasil ditambahkan.";
+        setCourseMessage(course.nama + " berhasil ditambahkan.", true);
       });
 
-      document.getElementById("reviewButton").addEventListener("click", () => {
+      submitKrsButton.addEventListener("click", () => {
         if (selectedCourses.length === 0) {
-          courseMessage.textContent = "Tambahkan minimal satu mata kuliah sebelum melakukan review.";
+          setCourseMessage("Tambahkan minimal satu mata kuliah sebelum submit KRS.", false);
           return;
         }
 
-        document.getElementById("reviewNpm").textContent = savedStudent.npm;
-        document.getElementById("reviewName").textContent = savedStudent.nama;
-        document.getElementById("reviewClass").textContent = savedStudent.kelas;
-        document.getElementById("reviewProgram").textContent = savedStudent.prodi;
-        const reviewRows = document.getElementById("reviewCourseRows");
-        reviewRows.replaceChildren();
-        selectedCourses.forEach((course) => {
-          const row = reviewRows.insertRow();
-          row.insertCell().textContent = course.kode;
-          row.insertCell().textContent = course.nama;
-          row.insertCell().textContent = course.sks;
-        });
-        document.getElementById("reviewSummary").textContent =
-          selectedCourses.length + " mata kuliah, total " +
-          selectedCourses.reduce((total, course) => total + course.sks, 0) + " SKS.";
-        document.getElementById("reviewSection").hidden = false;
+        const totalSks = getTotalSks(selectedCourses);
+        if (totalSks > MAX_SKS) {
+          setCourseMessage("Total SKS melebihi batas maksimal " + MAX_SKS + " SKS.", false);
+          return;
+        }
+
+        submittedKrs = {
+          courses: selectedCourses,
+          status: "Menunggu pembimbing menyetujui",
+          submittedAt: new Date().toLocaleString("id-ID")
+        };
+        localStorage.setItem(submittedKey, JSON.stringify(submittedKrs));
+        setCourseMessage("KRS berhasil disubmit. Menunggu pembimbing akademik menyetujui.", true);
+        renderCourses();
+        renderPreview();
         document.getElementById("reviewSection").scrollIntoView({ behavior: "smooth" });
       });
 
       document.getElementById("editButton").addEventListener("click", () => {
-        document.getElementById("reviewSection").hidden = true;
-        document.getElementById("courseSearch").focus();
+        submittedKrs = null;
+        localStorage.removeItem(submittedKey);
+        setCourseMessage("Submit KRS dibatalkan. Silakan ubah rencana mata kuliah Anda.", false);
+        renderCourses();
+        renderPreview();
+        courseInput.focus();
       });
 
       document.getElementById("logoutButton").addEventListener("click", () => {
@@ -512,6 +635,7 @@
       });
 
       renderCourses();
+      renderPreview();
     }
   </script>
 </body>

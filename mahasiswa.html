@@ -3,106 +3,137 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Data Mahasiswa - SIM Akademik UNBIN</title>
+  <title>Detail Mahasiswa - SIM Akademik UNBIN</title>
   <style>
     :root {
       --navy: #084b83;
+      --navy-dark: #063862;
       --green: #169668;
       --bg: #f4f6f9;
-      --card: #ffffff;
       --text: #1f2937;
-      --muted: #6b7280;
+      --muted: #64748b;
       --border: #dce3ec;
     }
 
     * {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
       font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
     }
 
     body {
+      margin: 0;
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
     }
 
     .topbar {
-      background: var(--navy);
-      color: #ffffff;
-      padding: 0 28px;
-      height: 64px;
+      min-height: 64px;
+      padding: 10px 28px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 16px;
+      background: var(--navy);
+      color: #ffffff;
     }
 
-    .topbar-left {
+    .brand {
       display: flex;
       align-items: center;
       gap: 12px;
     }
 
-    .logo-mini {
+    .logo {
+      padding: 7px 9px;
+      border-radius: 6px;
       background: #f5b700;
       color: var(--navy);
-      font-weight: 800;
       font-size: 12px;
-      padding: 6px 8px;
-      border-radius: 6px;
+      font-weight: 800;
     }
 
-    .topbar-nav {
+    .brand small,
+    .brand strong {
+      display: block;
+    }
+
+    .brand small {
+      opacity: 0.85;
+    }
+
+    .nav {
       display: flex;
+      align-items: center;
       gap: 8px;
     }
 
-    .nav-link {
-      color: #e2e8f0;
-      text-decoration: none;
-      padding: 8px 14px;
+    .nav a,
+    .nav button {
+      border: 0;
       border-radius: 6px;
+      padding: 8px 12px;
+      background: transparent;
+      color: #ffffff;
       font-size: 13px;
+      text-decoration: none;
+      cursor: pointer;
     }
 
-    .nav-link:hover,
-    .nav-link.active {
+    .nav a:hover,
+    .nav a[aria-current="page"],
+    .nav button:hover {
       background: rgba(255, 255, 255, 0.16);
-      color: #ffffff;
+    }
+
+    .nav a[aria-current="page"] {
       font-weight: 600;
     }
 
-    .container {
-      max-width: 1100px;
-      margin: 24px auto;
-      padding: 0 24px 40px;
+    main {
+      max-width: 1080px;
+      margin: 28px auto;
+      padding: 0 22px 40px;
     }
 
-    .breadcrumb {
-      font-size: 12px;
+    .eyebrow {
+      margin: 0 0 6px;
       color: var(--muted);
-      margin-bottom: 8px;
+      font-size: 13px;
     }
 
-    .page-heading h2 {
-      font-size: 24px;
-      font-weight: 700;
-      margin-bottom: 16px;
+    h1 {
+      margin: 0 0 20px;
+      font-size: 25px;
     }
 
     .card {
-      background: var(--card);
+      margin-bottom: 18px;
+      padding: 22px;
       border: 1px solid var(--border);
       border-top: 3px solid var(--green);
-      border-radius: 6px;
-      padding: 20px;
-      margin-bottom: 20px;
+      border-radius: 8px;
+      background: #ffffff;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .card-heading h2 {
+      margin: 0;
+      font-size: 18px;
     }
 
     .biodata-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px 36px;
       font-size: 13px;
       margin-bottom: 20px;
@@ -120,65 +151,163 @@
       font-weight: 600;
     }
 
+    .khs-filter {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .khs-filter label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .khs-filter select {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .khs-filter select:focus {
+      outline: none;
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(8, 75, 131, 0.12);
+    }
+
+    .khs-summary {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+      padding: 14px;
+      border-radius: 6px;
+      background: #f8fafc;
+      border: 1px solid #e8edf3;
+    }
+
+    .khs-summary-label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .khs-summary-value {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th,
+    td {
+      padding: 11px 10px;
+      border-bottom: 1px solid #e8edf3;
+      text-align: left;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    tfoot td {
+      font-weight: 700;
+      background: #f8fafc;
+      border-top: 2px solid var(--border);
+      border-bottom: 0;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #dcfce7;
+      color: #15803d;
+    }
+
     .actions {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
     }
 
-    .btn-green {
+    .button {
+      border: 0;
+      border-radius: 6px;
+      padding: 10px 16px;
       background: var(--green);
       color: #ffffff;
-      text-decoration: none;
-      padding: 9px 15px;
-      border-radius: 6px;
       font-size: 13px;
       font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
     }
 
-    .btn-outline {
+    .button.secondary {
+      border: 1px solid var(--navy);
       background: #ffffff;
       color: var(--navy);
-      border: 1px solid var(--navy);
-      text-decoration: none;
-      padding: 9px 15px;
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: 600;
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: 720px) {
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .nav {
+        width: 100%;
+        flex-wrap: wrap;
+      }
+
       .biodata-grid {
         grid-template-columns: 1fr;
+      }
+
+      .khs-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="topbar-left">
-      <div class="logo-mini">UNBIN</div>
-      <div>
-        <div style="font-size: 11px; opacity: 0.85;">SIM Akademik</div>
-        <div style="font-size: 15px; font-weight: 700;">Universitas Binaniaga Indonesia</div>
-      </div>
+    <div class="brand">
+      <span class="logo">UNBIN</span>
+      <span><small>SIM Akademik</small><strong>Universitas Binaniaga Indonesia</strong></span>
     </div>
-
-    <nav class="topbar-nav">
-      <a class="nav-link" href="index.html">Dashboard</a>
-      <a class="nav-link active" href="mahasiswa.html">Data Mahasiswa</a>
-      <a class="nav-link" href="jadwal.html">Jadwal</a>
-      <a class="nav-link" href="login.html">Login</a>
+    <nav class="nav" aria-label="Navigasi utama">
+      <a href="index.html">Dashboard KRS</a>
+      <a href="mahasiswa.html" aria-current="page">Detail Mahasiswa</a>
+      <button type="button" id="logoutButton">Keluar</button>
     </nav>
   </header>
 
-  <main class="container">
-    <div class="breadcrumb">Akademik &gt; Data Mahasiswa</div>
-    <div class="page-heading">
-      <h2>Data Mahasiswa</h2>
-    </div>
+  <main>
+    <p class="eyebrow">Akademik &gt; Detail Mahasiswa</p>
+    <h1>Detail Mahasiswa</h1>
 
-    <div class="card">
+    <section class="card" aria-labelledby="biodataHeading">
+      <div class="card-heading"><h2 id="biodataHeading">Biodata Mahasiswa</h2></div>
       <div class="biodata-grid">
         <div class="bio-row"><span class="bio-label">NPM / NIM</span><span id="dNpm">-</span></div>
         <div class="bio-row"><span class="bio-label">Tahun Kurikulum</span><span>2020</span></div>
@@ -194,12 +323,69 @@
       </div>
 
       <div class="actions">
-        <a class="btn-green" href="index.html">Ke Dashboard KRS &amp; KHS</a>
-        <a class="btn-outline" href="login.html">Ubah Data Login</a>
+        <a class="button" href="index.html">Kembali ke Dashboard KRS</a>
+        <button class="button secondary" type="button" id="switchAccountButton">Ganti Akun Mahasiswa</button>
       </div>
-    </div>
+    </section>
+
+    <section class="card" aria-labelledby="khsHeading">
+      <div class="card-heading">
+        <h2 id="khsHeading">Hasil KHS (Kartu Hasil Studi)</h2>
+        <div class="khs-filter">
+          <label for="khsYearSelect">Tahun Akademik</label>
+          <select id="khsYearSelect"></select>
+        </div>
+      </div>
+
+      <div class="khs-summary">
+        <div>
+          <span class="khs-summary-label">Semester</span>
+          <span class="khs-summary-value" id="khsSemester">-</span>
+        </div>
+        <div>
+          <span class="khs-summary-label">Total SKS</span>
+          <span class="khs-summary-value" id="khsTotalSks">0</span>
+        </div>
+        <div>
+          <span class="khs-summary-label">IPS Semester</span>
+          <span class="khs-summary-value" id="khsIps">0.00</span>
+        </div>
+        <div>
+          <span class="khs-summary-label">IPK Kumulatif</span>
+          <span class="khs-summary-value" id="khsIpk">0.00</span>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Kode</th>
+              <th>Mata Kuliah</th>
+              <th>SKS</th>
+              <th>Nilai Angka</th>
+              <th>Nilai Huruf</th>
+              <th>Mutu</th>
+              <th>Bobot</th>
+              <th>Keterangan</th>
+            </tr>
+          </thead>
+          <tbody id="khsTableBody"></tbody>
+          <tfoot>
+            <tr>
+              <td colspan="2">Total</td>
+              <td id="khsFooterSks">0</td>
+              <td colspan="3"></td>
+              <td id="khsFooterBobot">0.00</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
   </main>
 
+  <script src="data.js"></script>
   <script>
     const saved = JSON.parse(localStorage.getItem("siakadMahasiswa") || "null");
     if (!saved) {
@@ -209,6 +395,79 @@
       document.getElementById("dNama").textContent = saved.nama;
       document.getElementById("dKelas").textContent = saved.kelas;
       document.getElementById("dProdi").textContent = saved.prodi;
+    }
+
+    function logout() {
+      localStorage.removeItem("siakadMahasiswa");
+      window.location.href = "login.html";
+    }
+
+    document.getElementById("logoutButton").addEventListener("click", logout);
+    document.getElementById("switchAccountButton").addEventListener("click", logout);
+
+    const khsByYear = (window.SIAKAD_DATA && window.SIAKAD_DATA.khsByYear) || {};
+    const yearSelect = document.getElementById("khsYearSelect");
+    const khsTableBody = document.getElementById("khsTableBody");
+    const years = Object.keys(khsByYear);
+
+    years.forEach((year) => {
+      const option = document.createElement("option");
+      option.value = year;
+      option.textContent = year;
+      yearSelect.appendChild(option);
+    });
+
+    function renderKhs(year) {
+      const data = khsByYear[year];
+      khsTableBody.replaceChildren();
+
+      if (!data) {
+        document.getElementById("khsSemester").textContent = "-";
+        document.getElementById("khsTotalSks").textContent = "0";
+        document.getElementById("khsIps").textContent = "0.00";
+        document.getElementById("khsIpk").textContent = "0.00";
+        document.getElementById("khsFooterSks").textContent = "0";
+        document.getElementById("khsFooterBobot").textContent = "0.00";
+        return;
+      }
+
+      let totalSks = 0;
+      let totalBobot = 0;
+
+      data.courses.forEach((course) => {
+        const bobot = course.sks * course.mutu;
+        totalSks += course.sks;
+        totalBobot += bobot;
+
+        const row = khsTableBody.insertRow();
+        row.insertCell().textContent = course.kode;
+        row.insertCell().textContent = course.nama;
+        row.insertCell().textContent = course.sks;
+        row.insertCell().textContent = course.nilaiAngka;
+        row.insertCell().textContent = course.nilaiHuruf;
+        row.insertCell().textContent = course.mutu.toFixed(2);
+        row.insertCell().textContent = bobot.toFixed(2);
+
+        const statusCell = row.insertCell();
+        const badge = document.createElement("span");
+        badge.className = "status-badge";
+        badge.textContent = course.keterangan;
+        statusCell.appendChild(badge);
+      });
+
+      const ips = totalSks > 0 ? totalBobot / totalSks : 0;
+      document.getElementById("khsSemester").textContent = data.semester;
+      document.getElementById("khsTotalSks").textContent = totalSks;
+      document.getElementById("khsIps").textContent = ips.toFixed(2);
+      document.getElementById("khsIpk").textContent = data.ipk;
+      document.getElementById("khsFooterSks").textContent = totalSks;
+      document.getElementById("khsFooterBobot").textContent = totalBobot.toFixed(2);
+    }
+
+    if (years.length > 0) {
+      yearSelect.value = years[0];
+      renderKhs(years[0]);
+      yearSelect.addEventListener("change", (event) => renderKhs(event.target.value));
     }
   </script>
 </body>
