@@ -1,45 +1,46 @@
 # sistem-informasi-akademik-mahasiswa-input-krs-khs
 
-<<<<<<< HEAD
-## Database
+## Database mahasiswa
 
-Database MariaDB/MySQL ada di `db_mahasiswa.sql`.
-Data identitas pada dump ini menggunakan data fiktif untuk demo.
+Dump database yang tersedia adalah `db_mahasiswa.sql` (file `db_database.sql` tidak
+ada di repository). Dump tersebut dibuat untuk database `db_mahasiswa` dan berisi
+data mahasiswa demo. Buat database `db_mahasiswa` di phpMyAdmin, pilih database itu,
+lalu import `db_mahasiswa.sql`. Jika Anda menggunakan dump/nama database lain,
+sesuaikan `DB_NAME` dan pastikan skema tabelnya sama.
 
-Untuk mengimpornya melalui phpMyAdmin:
-1. Buat database bernama `db_mahasiswa` dengan collation `utf8mb4_general_ci`.
-2. Pilih database tersebut, lalu buka tab **Import**.
-3. Pilih file `db_mahasiswa.sql` dan jalankan **Import**.
-=======
-## Demo
+Login mencari data dari tabel `mahasiswa` dan `program_studi`. NPM/NIM, nama, kelas,
+dan prodi harus cocok dengan baris mahasiswa aktif. Database dump saat ini hanya
+memiliki NIM contoh seperti `MHS-DEMO-001` sampai `MHS-DEMO-004`.
 
-Data mahasiswa dan mata kuliah contoh ada di `data.js`. Login mendukung pencarian
-berdasarkan NPM atau nama; setelah cocok, kelas dan program studi terisi otomatis.
-Google reCAPTCHA v2 diverifikasi di server melalui `verify-recaptcha.php`, jadi
-jalankan login lewat PHP seperti langkah di bawah (bukan membuka file HTML langsung).
+## Menjalankan aplikasi lokal
 
-Dashboard menyediakan saran mata kuliah, penambahan ke rencana KRS, review, dan tautan
-ke detail mahasiswa. Data disimpan di `localStorage`; aplikasi ini belum terhubung ke
-database server. Ganti data contoh di `data.js` atau tambahkan backend/API untuk
-menggunakan data kampus yang sebenarnya.
-
-### Menjalankan login dengan reCAPTCHA
-
-Jalankan dari folder proyek melalui PHP, bukan dengan membuka `login.html` langsung:
+Atur environment variable di PowerShell sesuai konfigurasi MariaDB/MySQL dan pasangan
+site key/secret key reCAPTCHA yang terdaftar untuk domain lokal:
 
 ```powershell
-$env:RECAPTCHA_SECRET_KEY = "<secret key dari Google>"
+$env:DB_HOST = "127.0.0.1"
+$env:DB_PORT = "3306"
+$env:DB_NAME = "db_mahasiswa"
+$env:DB_USER = "root"
+$env:DB_PASSWORD = ""
+$env:RECAPTCHA_SITE_KEY = "<site key untuk localhost>"
+$env:RECAPTCHA_SECRET_KEY = "<secret key pasangan site key>"
 php -S 127.0.0.1:8000
 ```
 
-Kemudian buka `http://127.0.0.1:8000/login.html`. `RECAPTCHA_SECRET_KEY` hanya
-disimpan sebagai environment variable server dan tidak boleh dimasukkan ke HTML,
-JavaScript, atau Git. Site key publik pada `login.html` harus diizinkan untuk hostname
-yang digunakan; buat/gunakan site key untuk `localhost` bila key yang ada menolak
-hostname tersebut.
+Lalu buka `http://127.0.0.1:8000/login.html`. Jangan membuka halaman dengan `file://`;
+endpoint PHP dan koneksi database tidak akan berjalan.
 
-Jika secret key yang pernah dibagikan adalah key aktif, cabut dan buat ulang melalui
-Google reCAPTCHA sebelum dipakai. Meski CAPTCHA diverifikasi server-side, autentikasi
-mahasiswa dan data KRS masih demo berbasis browser; jangan gunakan sebagai sistem
-produksi tanpa backend autentikasi dan database.
->>>>>>> ed8135e (Initial commit)
+Di Google reCAPTCHA Admin Console, daftarkan `localhost` dan `127.0.0.1` sebagai
+domain yang diizinkan untuk pengembangan lokal. Error "Invalid domain for site key"
+berarti site key yang digunakan belum mengizinkan hostname halaman. Untuk hosting,
+daftarkan hostname produksi juga. Site key dan secret harus berasal dari pasangan yang
+sama; secret hanya disimpan di environment server dan jangan pernah di-commit ke Git.
+
+API `api/student-lookup.php` menyediakan saran nama/NPM dari database. API
+`api/login.php` memverifikasi reCAPTCHA ke Google dan mencocokkan ulang data mahasiswa
+di server sebelum dashboard dibuka.
+
+Dashboard saat ini masih memakai daftar contoh mata kuliah di `data.js`. Database ini
+tidak menyimpan password mahasiswa, jadi pencocokan data identitas plus reCAPTCHA
+belum setara autentikasi produksi.

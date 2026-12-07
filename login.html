@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Login Mahasiswa - SIM Akademik UNBIN</title>
-  <script src="https://www.google.com/recaptcha/api.js" async defer></script>
   <style>
     :root {
       --navy: #084b83;
@@ -161,8 +160,8 @@
     <div class="login-body">
       <form id="loginForm">
         <div class="form-group">
-          <label for="npm">NPM</label>
-          <input type="text" id="npm" name="npm" inputmode="numeric" autocomplete="off" placeholder="Masukkan NPM" list="npmOptions" required />
+          <label for="npm">NPM / NIM</label>
+          <input type="text" id="npm" name="npm" autocomplete="off" placeholder="Masukkan NPM / NIM" list="npmOptions" required />
           <datalist id="npmOptions"></datalist>
         </div>
 
@@ -174,25 +173,22 @@
 
         <div class="form-group">
           <label for="kelas">Kelas</label>
-          <select id="kelas" name="kelas" required>
-            <option value="">Pilih kelas</option>
-          </select>
+          <input type="text" id="kelas" name="kelas" readonly required />
         </div>
 
         <div class="form-group">
           <label for="prodi">Prodi</label>
-          <select id="prodi" name="prodi" required>
-            <option value="">Pilih program studi</option>
-          </select>
+          <input type="text" id="prodi" name="prodi" readonly required />
         </div>
 
-        <p class="form-note">Data akan terisi otomatis jika NPM atau nama ditemukan. Kelas saja tidak cukup untuk mengidentifikasi mahasiswa.</p>
+        <p class="form-note">Pilih NPM atau nama yang terdaftar di database. Kelas dan prodi akan terisi otomatis.</p>
 
         <div class="form-group">
           <label>Verifikasi reCAPTCHA</label>
           <div class="recaptcha-widget">
-            <div class="g-recaptcha" data-sitekey="6Ldkh_ktAAAAAOfOWePgnP6AmjfMjrh9kGe6R3Je" data-theme="light"></div>
+            <div id="recaptchaWidget"></div>
           </div>
+          <p class="form-note">Jalankan melalui server PHP. Jika Google menampilkan "Invalid domain", daftarkan hostname yang digunakan di Google reCAPTCHA Admin Console.</p>
         </div>
 
         <p class="form-message" id="formMessage" role="status" aria-live="polite"></p>
@@ -201,15 +197,18 @@
     </div>
   </div>
 
-  <script src="data.js"></script>
   <script>
-    const students = window.SIAKAD_DATA.students;
     const npmInput = document.getElementById("npm");
     const nameInput = document.getElementById("nama");
     const classInput = document.getElementById("kelas");
     const programInput = document.getElementById("prodi");
     const formMessage = document.getElementById("formMessage");
     const submitButton = document.querySelector(".btn-login");
+    let matchedStudent = null;
+    let lookupTimer = null;
+    let recaptchaWidgetId = null;
+    let activeLookupField = null;
+    let recaptchaLoadError = null;
 
     function normalize(value) {
       return value.trim().toLocaleLowerCase("id");
@@ -225,97 +224,188 @@
       nameInput.value = student.nama;
       classInput.value = student.kelas;
       programInput.value = student.prodi;
-      setMessage("Data mahasiswa ditemukan.", "success");
+      matchedStudent = student;
+      setMessage("Data mahasiswa ditemukan di database.", "success");
     }
 
-    function lookupStudent(field) {
-      const value = normalize(field === "npm" ? npmInput.value : nameInput.value);
-      if (!value) {
+    function updateOptions(listId, students, field) {
+      const list = document.getElementById(listId);
+      list.replaceChildren();
+      students.forEach((student) => {
+        list.append(new Option(field === "npm" ? student.npm : student.nama));
+      });
+    }
+
+    async function lookupStudent(field, value) {
+      const response = await fetch(
+        "api/student-lookup.php?field=" + encodeURIComponent(field) + "&q=" + encodeURIComponent(value),
+        { headers: { "Accept": "application/json" } }
+      );
+      const result = await response.json();
+      if (!response.ok) {
+        throw new Error(result.message || "Pencarian mahasiswa gagal.");
+      }
+
+      const currentInput = field === "npm" ? npmInput : nameInput;
+      if (activeLookupField !== field || normalize(currentInput.value) !== normalize(value)) {
         return;
       }
 
-      const student = students.find((item) =>
-        normalize(item[field]) === value
+      const students = result.students || [];
+      updateOptions(field === "npm" ? "npmOptions" : "nameOptions", students, field);
+      const exactMatches = students.filter((student) =>
+        normalize(student[field]) === normalize(value)
       );
 
-      if (student) {
-        fillStudent(student);
+      if (exactMatches.length === 1) {
+        fillStudent(exactMatches[0]);
+      } else if (exactMatches.length > 1) {
+        setMessage("Nama tidak unik. Cari menggunakan NPM agar data tepat.", "error");
+      } else if (students.length > 0) {
+        setMessage("Pilih mahasiswa dari saran pencarian.", "");
       } else {
-        if (field === "npm") {
-          nameInput.value = "";
-        } else {
-          npmInput.value = "";
-        }
-        classInput.value = "";
-        programInput.value = "";
-        setMessage("Data belum cocok dengan data contoh. Pilih NPM atau nama dari saran.", "error");
+        setMessage("Data mahasiswa tidak ditemukan di database.", "error");
       }
     }
 
-    students.forEach((student) => {
-      document.getElementById("npmOptions").append(new Option(student.npm));
-      document.getElementById("nameOptions").append(new Option(student.nama));
-    });
+    function queueStudentLookup(field) {
+      const input = field === "npm" ? npmInput : nameInput;
+      const value = input.value.trim();
+      activeLookupField = field;
+      matchedStudent = null;
+      if (field === "npm") {
+        nameInput.value = "";
+      } else {
+        npmInput.value = "";
+      }
+      classInput.value = "";
+      programInput.value = "";
+      clearTimeout(lookupTimer);
 
-    [...new Set(students.map((student) => student.kelas))].forEach((kelas) => {
-      classInput.append(new Option(kelas, kelas));
-    });
+      if (value.length < 2) {
+        updateOptions(field === "npm" ? "npmOptions" : "nameOptions", [], field);
+        setMessage("", "");
+        return;
+      }
 
-    [...new Set(students.map((student) => student.prodi))].forEach((prodi) => {
-      programInput.append(new Option(prodi, prodi));
-    });
+      setMessage("Mencari data mahasiswa...", "");
+      lookupTimer = setTimeout(() => {
+        lookupStudent(field, value).catch((error) => {
+          setMessage(error.message || "Gagal mengambil data mahasiswa dari database.", "error");
+        });
+      }, 250);
+    }
 
-    npmInput.addEventListener("input", () => lookupStudent("npm"));
-    npmInput.addEventListener("change", () => lookupStudent("npm"));
-    nameInput.addEventListener("input", () => lookupStudent("nama"));
-    nameInput.addEventListener("change", () => lookupStudent("nama"));
+    npmInput.addEventListener("input", () => queueStudentLookup("npm"));
+    nameInput.addEventListener("input", () => queueStudentLookup("nama"));
+
+    async function loadRecaptcha() {
+      if (window.location.protocol === "file:") {
+        throw new Error("login.html dibuka sebagai file. Jalankan PHP server, lalu buka http://127.0.0.1:8000/login.html.");
+      }
+
+      let response;
+      try {
+        response = await fetch("api/config.php", {
+          headers: { "Accept": "application/json" }
+        });
+      } catch {
+        throw new Error("API PHP tidak dapat dijangkau. Jalankan php -S 127.0.0.1:8000 dari folder proyek.");
+      }
+
+      let config;
+      try {
+        config = await response.json();
+      } catch {
+        throw new Error("api/config.php tidak mengembalikan JSON. Gunakan server PHP, bukan Live Server atau file://.");
+      }
+
+      if (!response.ok || !config.siteKey) {
+        throw new Error(config.message || "Site key reCAPTCHA belum dikonfigurasi.");
+      }
+
+      await new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "https://www.google.com/recaptcha/api.js?render=explicit";
+        script.async = true;
+        script.defer = true;
+        script.onload = () => {
+          if (typeof window.grecaptcha === "undefined") {
+            reject(new Error("Google reCAPTCHA gagal dimuat."));
+            return;
+          }
+          window.grecaptcha.ready(() => {
+            try {
+              recaptchaWidgetId = window.grecaptcha.render("recaptchaWidget", {
+                sitekey: config.siteKey,
+                theme: "light"
+              });
+              recaptchaLoadError = null;
+              resolve();
+            } catch {
+              reject(new Error("Widget reCAPTCHA gagal dibuat. Periksa site key dan domain."));
+            }
+          });
+        };
+        script.onerror = () => reject(new Error("Tidak dapat memuat Google reCAPTCHA."));
+        document.head.append(script);
+      });
+    }
+
+    loadRecaptcha().catch((error) => {
+      recaptchaLoadError = error.message || "Konfigurasi reCAPTCHA tidak tersedia.";
+      setMessage(recaptchaLoadError, "error");
+    });
 
     document.getElementById("loginForm").addEventListener("submit", async function (e) {
       e.preventDefault();
 
-      const mahasiswa = students.find((student) =>
-        student.npm === npmInput.value.trim() &&
-        normalize(student.nama) === normalize(nameInput.value) &&
-        student.kelas === classInput.value &&
-        student.prodi === programInput.value
-      );
-
-      if (!mahasiswa) {
-        setMessage("Data NPM, nama, kelas, dan prodi harus cocok dengan data mahasiswa.", "error");
+      if (!matchedStudent ||
+          matchedStudent.npm !== npmInput.value.trim() ||
+          normalize(matchedStudent.nama) !== normalize(nameInput.value)) {
+        setMessage("Pilih NPM atau nama mahasiswa yang tercatat di database.", "error");
         return;
       }
 
-      if (typeof grecaptcha === "undefined") {
-        setMessage("Google reCAPTCHA belum termuat. Periksa koneksi internet lalu coba lagi.", "error");
+      if (typeof window.grecaptcha === "undefined" || recaptchaWidgetId === null) {
+        setMessage(recaptchaLoadError || "Google reCAPTCHA belum termuat. Periksa koneksi internet lalu coba lagi.", "error");
         return;
       }
 
-      const recaptchaToken = grecaptcha.getResponse();
+      const recaptchaToken = window.grecaptcha.getResponse(recaptchaWidgetId);
       if (!recaptchaToken) {
-        setMessage("Selesaikan verifikasi reCAPTCHA terlebih dahulu.", "error");
+        setMessage("Selesaikan reCAPTCHA. Jika muncul 'Invalid domain', daftarkan hostname ini pada site key di Google reCAPTCHA Admin Console.", "error");
         return;
       }
 
       submitButton.disabled = true;
       try {
-        const response = await fetch("verify-recaptcha.php", {
+        const response = await fetch("api/login.php", {
           method: "POST",
           headers: { "Content-Type": "application/json", "Accept": "application/json" },
-          body: JSON.stringify({ "g-recaptcha-response": recaptchaToken })
+          body: JSON.stringify({
+            npm: npmInput.value.trim(),
+            nama: nameInput.value.trim(),
+            kelas: classInput.value.trim(),
+            prodi: programInput.value.trim(),
+            "g-recaptcha-response": recaptchaToken
+          })
         });
         const result = await response.json();
 
-        if (!response.ok || result.valid !== true) {
-          setMessage(result.message || "Verifikasi reCAPTCHA gagal. Silakan coba lagi.", "error");
-          grecaptcha.reset();
+        if (!response.ok || result.success !== true) {
+          setMessage(result.message || "Validasi login gagal. Periksa data dan reCAPTCHA.", "error");
+          window.grecaptcha.reset(recaptchaWidgetId);
           return;
         }
 
-        localStorage.setItem("siakadMahasiswa", JSON.stringify(mahasiswa));
+        localStorage.setItem("siakadMahasiswa", JSON.stringify(result.student));
         window.location.href = "index.html";
       } catch {
-        setMessage("Respons server verifikasi tidak dapat dibaca. Pastikan aplikasi dijalankan melalui PHP.", "error");
-        grecaptcha.reset();
+        setMessage("Server login tidak dapat dihubungi. Periksa koneksi PHP dan database.", "error");
+        if (typeof window.grecaptcha !== "undefined" && recaptchaWidgetId !== null) {
+          window.grecaptcha.reset(recaptchaWidgetId);
+        }
       } finally {
         submitButton.disabled = false;
       }
