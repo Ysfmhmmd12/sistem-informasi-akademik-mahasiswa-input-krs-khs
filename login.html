@@ -210,6 +210,11 @@
       color: #15803d;
     }
 
+    .recaptcha-group label {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
     .recaptcha-widget {
       display: flex;
       justify-content: center;
@@ -254,12 +259,11 @@
 
         <p class="form-note">Pilih NPM atau nama yang terdaftar di database. Kelas dan prodi akan terisi otomatis.</p>
 
-        <div class="form-group">
+        <div class="form-group recaptcha-group">
           <label>Verifikasi reCAPTCHA</label>
           <div class="recaptcha-widget">
             <div id="recaptchaWidget"></div>
           </div>
-          <p class="form-note">Jalankan melalui server PHP. Jika Google menampilkan "Invalid domain", daftarkan hostname yang digunakan di Google reCAPTCHA Admin Console.</p>
         </div>
 
         <p class="form-message" id="formMessage" role="status" aria-live="polite"></p>
@@ -559,7 +563,7 @@
 
       const recaptchaToken = window.grecaptcha.getResponse(recaptchaWidgetId);
       if (!recaptchaToken) {
-        setMessage("Selesaikan reCAPTCHA. Jika muncul 'Invalid domain', daftarkan hostname ini pada site key di Google reCAPTCHA Admin Console.", "error");
+        setMessage("Silakan selesaikan verifikasi reCAPTCHA terlebih dahulu.", "error");
         return;
       }
 
