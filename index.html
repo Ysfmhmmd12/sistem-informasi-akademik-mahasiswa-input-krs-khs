@@ -2,11 +2,517 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <title>Aplikasi Akademik</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard KRS - SIM Akademik UNBIN</title>
+  <style>
+    :root {
+      --navy: #084b83;
+      --navy-dark: #063862;
+      --green: #169668;
+      --bg: #f4f6f9;
+      --text: #1f2937;
+      --muted: #64748b;
+      --border: #dce3ec;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .topbar {
+      min-height: 64px;
+      padding: 10px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: var(--navy);
+      color: #ffffff;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      padding: 7px 9px;
+      border-radius: 6px;
+      background: #f5b700;
+      color: var(--navy);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .brand small,
+    .brand strong {
+      display: block;
+    }
+
+    .brand small {
+      opacity: 0.85;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav a,
+    .nav button {
+      border: 0;
+      border-radius: 6px;
+      padding: 8px 12px;
+      background: transparent;
+      color: #ffffff;
+      font-size: 13px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .nav a:hover,
+    .nav button:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    main {
+      max-width: 1080px;
+      margin: 28px auto;
+      padding: 0 22px 40px;
+    }
+
+    .eyebrow {
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    h1 {
+      margin: 0 0 20px;
+      font-size: 25px;
+    }
+
+    .card {
+      margin-bottom: 18px;
+      padding: 22px;
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--green);
+      border-radius: 8px;
+      background: #ffffff;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    .student-summary {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .summary-label {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .summary-value {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .demo-note {
+      margin: 0 0 18px;
+      padding: 11px 14px;
+      border-radius: 6px;
+      background: #fff7db;
+      color: #714f00;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .course-form {
+      display: flex;
+      align-items: end;
+      gap: 10px;
+    }
+
+    .field {
+      flex: 1;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    input {
+      width: 100%;
+      min-height: 42px;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    input:focus {
+      outline: 2px solid rgba(8, 75, 131, 0.2);
+      border-color: var(--navy);
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 9px 15px;
+      border: 1px solid var(--navy);
+      border-radius: 6px;
+      background: var(--navy);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .button:hover {
+      background: var(--navy-dark);
+    }
+
+    .button.secondary {
+      background: #ffffff;
+      color: var(--navy);
+    }
+
+    .button.secondary:hover {
+      background: #eff6ff;
+    }
+
+    .button.danger {
+      min-height: 32px;
+      padding: 5px 9px;
+      border-color: #b91c1c;
+      background: #ffffff;
+      color: #b91c1c;
+    }
+
+    .message {
+      min-height: 20px;
+      margin: 10px 0 0;
+      color: #b91c1c;
+      font-size: 13px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th,
+    td {
+      padding: 11px 10px;
+      border-bottom: 1px solid #e8edf3;
+      text-align: left;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .empty-row {
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .card-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .card-heading h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .review-student {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 24px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+
+    .review-student strong {
+      display: inline-block;
+      min-width: 125px;
+    }
+
+    .review-courses {
+      margin: 0 0 12px;
+      border-collapse: collapse;
+    }
+
+    .review-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 720px) {
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .nav {
+        width: 100%;
+        flex-wrap: wrap;
+      }
+
+      .student-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .course-form {
+        align-items: stretch;
+        flex-direction: column;
+      }
+    }
+  </style>
 </head>
 <body>
-    <h1>Selamat Datang di Aplikasi Akademik</h1>
-    <p>Ini adalah halaman utama aplikasi akademik kelompok.</p>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">UNBIN</span>
+      <span><small>SIM Akademik</small><strong>Universitas Binaniaga Indonesia</strong></span>
+    </div>
+    <nav class="nav" aria-label="Navigasi utama">
+      <a href="index.html" aria-current="page">Dashboard KRS</a>
+      <a href="mahasiswa.html">Detail Mahasiswa</a>
+      <button type="button" id="logoutButton">Keluar</button>
+    </nav>
+  </header>
+
+  <main>
+    <p class="eyebrow">Akademik &gt; Kartu Rencana Studi</p>
+    <h1>Dashboard KRS</h1>
+    <p class="demo-note">Mode demo: pilihan mata kuliah berasal dari data contoh lokal di <code>data.js</code>, belum terhubung ke database server.</p>
+
+    <section class="card" aria-labelledby="studentHeading">
+      <div class="card-heading"><h2 id="studentHeading">Mahasiswa</h2></div>
+      <div class="student-summary">
+        <div><span class="summary-label">NPM</span><span class="summary-value" id="studentNpm"></span></div>
+        <div><span class="summary-label">Nama</span><span class="summary-value" id="studentName"></span></div>
+        <div><span class="summary-label">Kelas</span><span class="summary-value" id="studentClass"></span></div>
+        <div><span class="summary-label">Program Studi</span><span class="summary-value" id="studentProgram"></span></div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="courseHeading">
+      <div class="card-heading"><h2 id="courseHeading">Pilih Mata Kuliah</h2></div>
+      <form class="course-form" id="courseForm">
+        <div class="field">
+          <label for="courseSearch">Cari kode atau nama mata kuliah</label>
+          <input id="courseSearch" name="course" list="courseOptions" autocomplete="off" placeholder="Ketik, lalu pilih dari daftar atau tekan Enter" />
+          <datalist id="courseOptions"></datalist>
+        </div>
+        <button class="button" type="submit">Tambah Mata Kuliah</button>
+      </form>
+      <p class="message" id="courseMessage" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="card" aria-labelledby="draftHeading">
+      <div class="card-heading">
+        <h2 id="draftHeading">Rencana KRS</h2>
+        <button class="button secondary" type="button" id="reviewButton">Review untuk Mahasiswa</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Kode</th><th>Mata Kuliah</th><th>SKS</th><th>Aksi</th></tr>
+          </thead>
+          <tbody id="courseRows"></tbody>
+          <tfoot><tr><th colspan="2">Total SKS</th><th id="totalCredits">0</th><th></th></tr></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="reviewSection" aria-labelledby="reviewHeading" hidden>
+      <div class="card-heading"><h2 id="reviewHeading">Review KRS Mahasiswa</h2></div>
+      <div class="review-student">
+        <div><strong>NPM</strong><span id="reviewNpm"></span></div>
+        <div><strong>Nama</strong><span id="reviewName"></span></div>
+        <div><strong>Kelas</strong><span id="reviewClass"></span></div>
+        <div><strong>Program Studi</strong><span id="reviewProgram"></span></div>
+      </div>
+      <div class="table-wrap">
+        <table class="review-courses" aria-label="Mata kuliah yang ditinjau">
+          <thead><tr><th>Kode</th><th>Mata Kuliah</th><th>SKS</th></tr></thead>
+          <tbody id="reviewCourseRows"></tbody>
+        </table>
+      </div>
+      <p id="reviewSummary"></p>
+      <div class="review-actions">
+        <a class="button" href="mahasiswa.html">Lanjut ke Detail Mahasiswa</a>
+        <button class="button secondary" type="button" id="editButton">Kembali mengubah KRS</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="data.js"></script>
+  <script>
+    const savedStudent = JSON.parse(localStorage.getItem("siakadMahasiswa") || "null");
+    if (!savedStudent) {
+      window.location.replace("login.html");
+    } else {
+      const courses = window.SIAKAD_DATA.courses;
+      const courseInput = document.getElementById("courseSearch");
+      const courseMessage = document.getElementById("courseMessage");
+      const rows = document.getElementById("courseRows");
+      const draftKey = "siakadKrsDraft_" + savedStudent.npm;
+      let selectedCourses = JSON.parse(localStorage.getItem(draftKey) || "[]");
+
+      document.getElementById("studentNpm").textContent = savedStudent.npm;
+      document.getElementById("studentName").textContent = savedStudent.nama;
+      document.getElementById("studentClass").textContent = savedStudent.kelas;
+      document.getElementById("studentProgram").textContent = savedStudent.prodi;
+
+      courses.forEach((course) => {
+        document.getElementById("courseOptions").append(
+          new Option(course.kode + " - " + course.nama)
+        );
+      });
+
+      function saveDraft() {
+        localStorage.setItem(draftKey, JSON.stringify(selectedCourses));
+      }
+
+      function renderCourses() {
+        rows.replaceChildren();
+        if (selectedCourses.length === 0) {
+          const row = rows.insertRow();
+          const cell = row.insertCell();
+          cell.colSpan = 4;
+          cell.className = "empty-row";
+          cell.textContent = "Belum ada mata kuliah yang dipilih.";
+        }
+
+        selectedCourses.forEach((course) => {
+          const row = rows.insertRow();
+          row.insertCell().textContent = course.kode;
+          row.insertCell().textContent = course.nama;
+          row.insertCell().textContent = course.sks;
+          const actionCell = row.insertCell();
+          const removeButton = document.createElement("button");
+          removeButton.type = "button";
+          removeButton.className = "button danger";
+          removeButton.textContent = "Hapus";
+          removeButton.setAttribute("aria-label", "Hapus " + course.nama);
+          removeButton.addEventListener("click", () => {
+            selectedCourses = selectedCourses.filter((item) => item.kode !== course.kode);
+            saveDraft();
+            renderCourses();
+          });
+          actionCell.append(removeButton);
+        });
+
+        document.getElementById("totalCredits").textContent = selectedCourses
+          .reduce((total, course) => total + course.sks, 0);
+      }
+
+      document.getElementById("courseForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const query = courseInput.value.trim().toLocaleLowerCase("id");
+        const course = courses.find((item) =>
+          query === item.kode.toLocaleLowerCase("id") ||
+          query === item.nama.toLocaleLowerCase("id") ||
+          query === (item.kode + " - " + item.nama).toLocaleLowerCase("id")
+        );
+
+        if (!course) {
+          courseMessage.textContent = "Pilih mata kuliah yang tersedia dari daftar.";
+          return;
+        }
+
+        if (selectedCourses.some((item) => item.kode === course.kode)) {
+          courseMessage.textContent = "Mata kuliah tersebut sudah ada di rencana KRS.";
+          return;
+        }
+
+        selectedCourses.push(course);
+        saveDraft();
+        renderCourses();
+        courseInput.value = "";
+        courseMessage.textContent = course.nama + " berhasil ditambahkan.";
+      });
+
+      document.getElementById("reviewButton").addEventListener("click", () => {
+        if (selectedCourses.length === 0) {
+          courseMessage.textContent = "Tambahkan minimal satu mata kuliah sebelum melakukan review.";
+          return;
+        }
+
+        document.getElementById("reviewNpm").textContent = savedStudent.npm;
+        document.getElementById("reviewName").textContent = savedStudent.nama;
+        document.getElementById("reviewClass").textContent = savedStudent.kelas;
+        document.getElementById("reviewProgram").textContent = savedStudent.prodi;
+        const reviewRows = document.getElementById("reviewCourseRows");
+        reviewRows.replaceChildren();
+        selectedCourses.forEach((course) => {
+          const row = reviewRows.insertRow();
+          row.insertCell().textContent = course.kode;
+          row.insertCell().textContent = course.nama;
+          row.insertCell().textContent = course.sks;
+        });
+        document.getElementById("reviewSummary").textContent =
+          selectedCourses.length + " mata kuliah, total " +
+          selectedCourses.reduce((total, course) => total + course.sks, 0) + " SKS.";
+        document.getElementById("reviewSection").hidden = false;
+        document.getElementById("reviewSection").scrollIntoView({ behavior: "smooth" });
+      });
+
+      document.getElementById("editButton").addEventListener("click", () => {
+        document.getElementById("reviewSection").hidden = true;
+        document.getElementById("courseSearch").focus();
+      });
+
+      document.getElementById("logoutButton").addEventListener("click", () => {
+        localStorage.removeItem("siakadMahasiswa");
+        window.location.href = "login.html";
+      });
+
+      renderCourses();
+    }
+  </script>
 </body>
 </html>

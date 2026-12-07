@@ -183,6 +183,7 @@
         <div class="bio-row"><span class="bio-label">NPM / NIM</span><span id="dNpm">-</span></div>
         <div class="bio-row"><span class="bio-label">Tahun Kurikulum</span><span>2020</span></div>
         <div class="bio-row"><span class="bio-label">Nama Mahasiswa</span><span id="dNama">-</span></div>
+        <div class="bio-row"><span class="bio-label">Kelas</span><span id="dKelas">-</span></div>
         <div class="bio-row"><span class="bio-label">Semester</span><span>7</span></div>
         <div class="bio-row"><span class="bio-label">Program Studi</span><span id="dProdi">-</span></div>
         <div class="bio-row"><span class="bio-label">Pembimbing Akademik</span><span>Irmayansyah, S. Kom., M. Kom.</span></div>
@@ -201,15 +202,14 @@
 
   <script>
     const saved = JSON.parse(localStorage.getItem("siakadMahasiswa") || "null");
-    const mhs = saved || {
-      npm: "11523009",
-      nama: "Muhamad Yusuf",
-      prodi: "Sistem Informasi"
-    };
-
-    document.getElementById("dNpm").textContent = mhs.npm;
-    document.getElementById("dNama").textContent = mhs.nama;
-    document.getElementById("dProdi").textContent = mhs.prodi;
+    if (!saved) {
+      window.location.replace("login.html");
+    } else {
+      document.getElementById("dNpm").textContent = saved.npm;
+      document.getElementById("dNama").textContent = saved.nama;
+      document.getElementById("dKelas").textContent = saved.kelas;
+      document.getElementById("dProdi").textContent = saved.prodi;
+    }
   </script>
 </body>
 </html>
