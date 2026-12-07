@@ -1,6 +1,57 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * Load key=value pairs from a .env file into the process environment
+ * without overwriting variables that are already set.
+ */
+function loadEnvFile(string $path): void
+{
+    if (!is_file($path)) {
+        return;
+    }
+
+    $lines = @file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    if ($lines === false) {
+        return;
+    }
+
+    foreach ($lines as $line) {
+        $trimmed = trim($line);
+        if ($trimmed === '' || str_starts_with($trimmed, '#')) {
+            continue;
+        }
+
+        if (str_starts_with($trimmed, 'export ')) {
+            $trimmed = trim(substr($trimmed, 7));
+        }
+
+        $separatorPos = strpos($trimmed, '=');
+        if ($separatorPos === false) {
+            continue;
+        }
+
+        $key = trim(substr($trimmed, 0, $separatorPos));
+        if ($key === '' || getenv($key) !== false) {
+            continue;
+        }
+
+        $value = trim(substr($trimmed, $separatorPos + 1));
+        if (strlen($value) >= 2) {
+            $first = $value[0];
+            $last = $value[strlen($value) - 1];
+            if (($first === '"' && $last === '"') || ($first === "'" && $last === "'")) {
+                $value = substr($value, 1, -1);
+            }
+        }
+
+        putenv("{$key}={$value}");
+        $_ENV[$key] = $value;
+    }
+}
+
+loadEnvFile(dirname(__DIR__) . '/.env');
+
 function apiResponse(int $status, array $payload): void
 {
     http_response_code($status);
